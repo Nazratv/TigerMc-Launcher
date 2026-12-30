@@ -1,59 +1,123 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
   <title>TigerMC Launcher</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; color: #f4f7f4;
-      font-family: Arial, sans-serif;
-      background: radial-gradient(circle at 80% 15%, #24452e 0, transparent 34%),
-                  linear-gradient(135deg, #101512, #18231c);
-      display: grid; place-items: center;
-    }
-    main { width: min(880px, 92vw); }
-    header { display:flex; align-items:center; gap:14px; margin-bottom:34px; }
-    .logo {
-      width:58px;height:58px;border-radius:17px;background:#f28c28;
-      color:#151915;display:grid;place-items:center;font-size:30px;font-weight:900;
-    }
-    h1 { margin:0; letter-spacing:1px; }
-    .sub { color:#a8b5aa; margin-top:5px; }
-    .panel {
-      padding:30px; border:1px solid #34483a; border-radius:22px;
-      background:rgba(17,25,20,.88); box-shadow:0 20px 70px #0006;
-    }
-    .status { display:flex;justify-content:space-between;align-items:center;gap:12px; }
-    .online { color:#8ee0a1;background:#193a25;padding:7px 12px;border-radius:20px;font-size:13px; }
-    p { color:#b8c5ba; }
-    button {
-      margin-top:22px;width:100%;padding:16px;border:0;border-radius:12px;
-      background:#f28c28;color:#171914;font-weight:800;font-size:16px;cursor:pointer;
-    }
-    button:hover { background:#ffa544; }
-    footer { text-align:center;color:#87948a;font-size:12px;margin-top:18px; }
+    body { font-family: Arial, sans-serif; background: #12141a; color: #f1f5f9; margin: 0; display: grid; place-items: center; height: 100vh; }
+    .card { width: 420px; background: #1b1f2a; padding: 24px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+    input, button { width: 100%; padding: 10px; margin-top: 8px; border-radius: 8px; border: 1px solid #334155; box-sizing: border-box; }
+    input { background: #0f172a; color: #fff; }
+    button { background: #f59e0b; color: #111; font-weight: bold; border: none; cursor: pointer; }
+    .row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .row button { background: #283044; color: #cbd5e1; }
+    .row button.active { background: #f59e0b; color: #111; }
+    .log { margin-top: 12px; font-size: 12px; color: #94a3b8; max-height: 110px; overflow: auto; white-space: pre-wrap; }
+    .err { color: #f87171; font-size: 13px; margin-top: 8px; }
+    .danger { background: #7f1d1d; color: #fecaca; margin-top: 14px; font-size: 12px; }
   </style>
 </head>
 <body>
-  <main>
-    <header>
-      <div class="logo">T</div>
-      <div>
-        <h1>TIGERMC LAUNCHER</h1>
-        <div class="sub">Minecraft 1.21.1 • İlk arayüz denemesi</div>
+  <div class="card">
+    <h2 style="margin:0 0 4px;">TigerMC Launcher</h2>
+    <div style="font-size:13px;color:#94a3b8;margin-bottom:14px;">1.21.1 • Otomatik: tigermc.enzonic.dev</div>
+
+    <div id="authBox">
+      <div class="row">
+        <button id="tabLogin" class="active" onclick="setMode('login')">Giriş Yap</button>
+        <button id="tabReg" onclick="setMode('register')">Kayıt Ol</button>
       </div>
-    </header>
-    <section class="panel">
-      <div class="status">
-        <h2>TigerMC</h2>
-        <span class="online">● Launcher arayüzü hazır</span>
-      </div>
-      <p>Hoş geldin! Bu ilk deneme sürümüdür. Henüz Minecraft'ı başlatmaz veya sunucuya bağlanmaz.</p>
-      <button onclick="alert('TigerMC Launcher arayüz testi başarılı!')">LAUNCHER TESTİ</button>
-    </section>
-    <footer>© TigerMC • TigerMC Launcher v0.1.0</footer>
-  </main>
+      <input id="username" placeholder="Kullanıcı adı" />
+      <input id="password" type="password" placeholder="Şifre" />
+      <button id="submitBtn" onclick="submitAuth()">Giriş Yap</button>
+      <div id="authErr" class="err"></div>
+    </div>
+
+    <div id="playBox" style="display:none;">
+      <p>Hoş geldin, <strong id="activeUser"></strong></p>
+      <label style="font-size:13px;color:#cbd5e1;">RAM (MB)</label>
+      <input id="ram" type="number" value="4096" min="2048" step="512" />
+      <button id="playBtn" onclick="startGame()">1.21.1 Başlat ve Sunucuya Gir</button>
+      <button style="background:#334155;color:#fff;" onclick="logout()">Çıkış Yap</button>
+    </div>
+
+    <div id="log" class="log"></div>
+    <button class="danger" onclick="uninstallLauncher()">Launcher'ı Kaldır (Uninstall)</button>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    let mode = 'login';
+    let currentUser = null;
+
+    function setMode(next) {
+      mode = next;
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('tabReg').classList.toggle('active', mode === 'register');
+      document.getElementById('submitBtn').textContent = mode === 'login' ? 'Giriş Yap' : 'Hesap Oluştur';
+      document.getElementById('authErr').textContent = '';
+    }
+
+    async function submitAuth() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const channel = mode === 'login' ? 'auth:login' : 'auth:register';
+      const res = await ipcRenderer.invoke(channel, { username, password });
+      if (!res.ok) {
+        document.getElementById('authErr').textContent = res.error;
+        return;
+      }
+      currentUser = res.username;
+      document.getElementById('activeUser').textContent = currentUser;
+      document.getElementById('authBox').style.display = 'none';
+      document.getElementById('playBox').style.display = 'block';
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('playBox').style.display = 'none';
+      document.getElementById('authBox').style.display = 'block';
+    }
+
+    async function startGame() {
+      const btn = document.getElementById('playBtn');
+      btn.disabled = true;
+      btn.textContent = '1.21.1 Hazırlanıyor...';
+      const ramMb = document.getElementById('ram').value;
+      const res = await ipcRenderer.invoke('mc:launch', { username: currentUser, ramMb });
+      if (!res.ok) {
+        appendLog('HATA: ' + res.error);
+        btn.disabled = false;
+        btn.textContent = '1.21.1 Başlat ve Sunucuya Gir';
+      }
+    }
+
+    async function uninstallLauncher() {
+      const res = await ipcRenderer.invoke('app:uninstall');
+      if (!res.ok && !res.cancelled && res.error) {
+        appendLog('UNINSTALL: ' + res.error);
+      }
+    }
+
+    function appendLog(msg) {
+      const el = document.getElementById('log');
+      el.textContent += msg + '\n';
+      el.scrollTop = el.scrollHeight;
+    }
+
+    ipcRenderer.on('mc:log', (_, m) => appendLog(m));
+    ipcRenderer.on('mc:progress', (_, p) => {
+      if (p?.type && p?.task != null && p?.total) {
+        appendLog(`[${p.type}] ${p.task}/${p.total}`);
+      }
+    });
+    ipcRenderer.on('mc:closed', () => {
+      const btn = document.getElementById('playBtn');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '1.21.1 Başlat ve Sunucuya Gir';
+      }
+    });
+  </script>
 </body>
 </html>

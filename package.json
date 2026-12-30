@@ -1,24 +1,31 @@
 {
   "name": "tigermc-launcher",
-  "version": "0.1.0",
-  "description": "TigerMC Launcher starter",
+  "version": "0.2.1",
+  "description": "TigerMC 1.21.1 Launcher",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win --publish never"
+    "build": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "minecraft-launcher-core": "^3.16.0"
   },
   "devDependencies": {
-    "electron": "^35.0.0",
-    "electron-builder": "^26.0.0"
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
   },
   "build": {
     "appId": "dev.enzonic.tigermc.launcher",
     "productName": "TigerMC Launcher",
-    "directories": {
-      "output": "dist"
-    },
     "win": {
       "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
     }
   }
 }
