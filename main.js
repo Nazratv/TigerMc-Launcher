@@ -1,8 +1,7 @@
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
-const { spawn } = require('child_process');
 const { Client, Authenticator } = require('minecraft-launcher-core');
 
 const SERVER_HOST = 'tigermc.enzonic.dev';
@@ -122,35 +121,6 @@ ipcMain.handle('mc:launch', async (_, { username, ramMb }) => {
   } catch (err) {
     return { ok: false, error: err?.message || String(err) };
   }
-});
-
-ipcMain.handle('app:uninstall', async () => {
-  const choice = await dialog.showMessageBox(mainWindow, {
-    type: 'warning',
-    buttons: ['Evet, Kaldır', 'İptal'],
-    defaultId: 1,
-    cancelId: 1,
-    title: 'TigerMC Launcher Kaldır',
-    message: 'TigerMC Launcher ve yerel oyun verileri bilgisayarından kaldırılacak. Devam etmek istiyor musun?'
-  });
-
-  if (choice.response !== 0) {
-    return { ok: false, cancelled: true };
-  }
-
-  const exeDir = path.dirname(process.execPath);
-  const uninstaller = path.join(exeDir, 'Uninstall TigerMC Launcher.exe');
-
-  if (process.platform === 'win32' && fs.existsSync(uninstaller)) {
-    spawn(uninstaller, [], { detached: true, stdio: 'ignore' }).unref();
-    app.quit();
-    return { ok: true };
-  }
-
-  return {
-    ok: false,
-    error: 'Kaldırıcı dosyası bulunamadı (geliştirici modunda çalışıyor olabilirsin). Denetim Masası > Program Kaldır bölümünden silebilirsin.'
-  };
 });
 
 app.whenReady().then(createWindow);
