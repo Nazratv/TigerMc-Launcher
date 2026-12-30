@@ -6,6 +6,8 @@
   "scripts": {
     "start": "electron .",
     "build": "electron-builder --win --publish never"
+    "dist": "electron-builder --win --publish never"
+
   },
   "dependencies": {
     "minecraft-launcher-core": "^3.16.0"
