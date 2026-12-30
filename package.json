@@ -1,0 +1,24 @@
+{
+  "name": "tigermc-launcher",
+  "version": "0.1.0",
+  "description": "TigerMC Launcher starter",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "dev.enzonic.tigermc.launcher",
+    "productName": "TigerMC Launcher",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis"
+    }
+  }
+}

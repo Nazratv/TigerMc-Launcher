@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TigerMC Launcher</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: #f4f7f4;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at 80% 15%, #24452e 0, transparent 34%),
+                  linear-gradient(135deg, #101512, #18231c);
+      display: grid; place-items: center;
+    }
+    main { width: min(880px, 92vw); }
+    header { display:flex; align-items:center; gap:14px; margin-bottom:34px; }
+    .logo {
+      width:58px;height:58px;border-radius:17px;background:#f28c28;
+      color:#151915;display:grid;place-items:center;font-size:30px;font-weight:900;
+    }
+    h1 { margin:0; letter-spacing:1px; }
+    .sub { color:#a8b5aa; margin-top:5px; }
+    .panel {
+      padding:30px; border:1px solid #34483a; border-radius:22px;
+      background:rgba(17,25,20,.88); box-shadow:0 20px 70px #0006;
+    }
+    .status { display:flex;justify-content:space-between;align-items:center;gap:12px; }
+    .online { color:#8ee0a1;background:#193a25;padding:7px 12px;border-radius:20px;font-size:13px; }
+    p { color:#b8c5ba; }
+    button {
+      margin-top:22px;width:100%;padding:16px;border:0;border-radius:12px;
+      background:#f28c28;color:#171914;font-weight:800;font-size:16px;cursor:pointer;
+    }
+    button:hover { background:#ffa544; }
+    footer { text-align:center;color:#87948a;font-size:12px;margin-top:18px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="logo">T</div>
+      <div>
+        <h1>TIGERMC LAUNCHER</h1>
+        <div class="sub">Minecraft 1.21.1 • İlk arayüz denemesi</div>
+      </div>
+    </header>
+    <section class="panel">
+      <div class="status">
+        <h2>TigerMC</h2>
+        <span class="online">● Launcher arayüzü hazır</span>
+      </div>
+      <p>Hoş geldin! Bu ilk deneme sürümüdür. Henüz Minecraft'ı başlatmaz veya sunucuya bağlanmaz.</p>
+      <button onclick="alert('TigerMC Launcher arayüz testi başarılı!')">LAUNCHER TESTİ</button>
+    </section>
+    <footer>© TigerMC • TigerMC Launcher v0.1.0</footer>
+  </main>
+</body>
+</html>
